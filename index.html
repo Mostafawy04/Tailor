@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الترزي الذكي — نظام إدارة متكامل</title>
+  <meta name="description" content="نظام متكامل لإدارة محل الخياطة — تتبع العملاء والمقاسات والطلبات والمدفوعات" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/index.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M4 14 Q8 4 14 6 Q20 8 24 14 Q20 24 14 22 Q8 20 4 14Z" stroke="#C8973F" stroke-width="1.5" fill="#C8973F22"/>
+              <circle cx="14" cy="14" r="3" fill="#C8973F"/>
+              <path d="M11 11 L6 6 M17 11 L22 6 M11 17 L6 22 M17 17 L22 22" stroke="#C8973F80" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <span class="logo-title">الترزي الذكي</span>
+            <span class="logo-sub">نظام إدارة متكامل</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="القائمة الرئيسية">
+        <a href="#dashboard" class="nav-item" data-page="dashboard" id="nav-dashboard">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </span>
+          <span class="nav-label">الرئيسية</span>
+        </a>
+        <a href="#customers" class="nav-item" data-page="customers" id="nav-customers">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span class="nav-label">العملاء</span>
+          <span class="nav-badge" id="customers-count"></span>
+        </a>
+        <a href="#new-customer" class="nav-item" data-page="new-customer" id="nav-new-customer">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </span>
+          <span class="nav-label">عميل جديد</span>
+        </a>
+        <a href="#ledger" class="nav-item" data-page="ledger" id="nav-ledger">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </span>
+          <span class="nav-label">السجل المالي</span>
+        </a>
+        <a href="#settings" class="nav-item" data-page="settings" id="nav-settings">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="nav-label">الإعدادات</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-date-label">اليوم</div>
+        <div class="sidebar-date" id="current-date"></div>
+        <div class="sidebar-version">v1.0 — تخزين محلي</div>
+      </div>
+
+    <!-- User Profile Widget (Injected via auth.js) -->
+    <div id="user-profile-widget" class="sidebar-user"></div>
+  </aside>
+
+    <!-- ═══ TOPBAR (mobile) ═══ -->
+    <header class="topbar">
+      <button id="menu-toggle" class="menu-toggle" aria-label="القائمة" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-logo">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none"><path d="M4 14 Q8 4 14 6 Q20 8 24 14 Q20 24 14 22 Q8 20 4 14Z" stroke="#C8973F" stroke-width="1.5" fill="#C8973F22"/><circle cx="14" cy="14" r="3" fill="#C8973F"/></svg>
+        <span class="topbar-title">الترزي الذكي</span>
+      </div>
+      <a href="#new-customer" class="fab-mini" id="fab-btn" aria-label="عميل جديد">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </a>
+    </header>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main id="main-content" class="main-content" role="main">
+      <!-- Pages rendered here by JS -->
+      <div class="page-loading">
+        <div class="spinner"></div>
+        <p>جارٍ التحميل…</p>
+      </div>
+    </main>
+
+    <!-- Mobile sidebar overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+  </div>
+
+  <!-- ═══ MODAL ═══ -->
+  <div id="modal-container" class="modal-container hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-box" id="modal-box">
+      <!-- Content injected by JS -->
+    </div>
+  </div>
+
+  <!-- ═══ TOAST ═══ -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
+
+  <!-- ═══ FAB (desktop) ═══ -->
+  <a href="#new-customer" class="fab" id="fab-desktop" aria-label="إضافة عميل جديد" title="عميل جديد">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </a>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <script src="js/supabase-client.js?v=10"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/utils.js?v=10"></script>
+  <script src="js/store.js?v=10"></script>
+  
+  <!-- 3. Views -->
+  <script src="js/dashboard.js?v=10"></script>
+  <script src="js/customers.js?v=10"></script>
+  <script src="js/customer-detail.js?v=10"></script>
+  <script src="js/customer-form.js?v=10"></script>
+  <script src="js/order-form.js?v=10"></script>
+  <script src="js/ledger.js?v=10"></script>
+  <script src="js/settings.js?v=10"></script>
+  
+  <!-- 4. Router (Main Entry Point) -->
+  <script src="js/router.js?v=2"></script>
+</body>
+</html>
